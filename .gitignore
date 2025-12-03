@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+*.env
+
+# Data files
+data/raw/
+data/processed/
+data/augmented/
+models/*.pkl
+models/*.h5
+models/*.pth
+
+# Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+reports/logs/
+
+# Experiments
+experiments/**/*.pkl
+experiments/**/*.h5
