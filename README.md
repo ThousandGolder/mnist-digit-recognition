@@ -5,6 +5,6 @@ This project implements and compares traditional machine learning models and con
 
 ## Installation
 ```bash
-git clone https://github.com/yourusername/mnist-digit-recognition.git
+git clone https://github.com/ThousandGolder/mnist-digit-recognition.git
 cd mnist-digit-recognition
 pip install -r requirements.txt

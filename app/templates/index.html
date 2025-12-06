@@ -1,0 +1,570 @@
+<!-- mnist-digit-recognition/app/templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNIST Digit Recognition</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-robot"></i>
+                <span>MNIST Digit Recognition</span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active"><i class="fas fa-home"></i> Home</a>
+                <a href="#how-it-works" class="nav-link"><i class="fas fa-info-circle"></i> How It Works</a>
+                <a href="#model-info" class="nav-link"><i class="fas fa-brain"></i> Model Info</a>
+                <button id="testConnectionBtn" class="btn-test">
+                    <i class="fas fa-plug"></i> Test Connection
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header -->
+        <header class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="highlight">Recognize</span> Handwritten Digits with AI
+                </h1>
+                <p class="hero-subtitle">
+                    Draw a digit (0-9) and watch our neural network predict it with 99.26% accuracy!
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <i class="fas fa-bolt"></i>
+                        <span class="stat-value">99.26%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-clock"></i>
+                        <span class="stat-value">&lt;1s</span>
+                        <span class="stat-label">Prediction Time</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-layer-group"></i>
+                        <span class="stat-value">225K</span>
+                        <span class="stat-label">Parameters</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-database"></i>
+                        <span class="stat-value">70K</span>
+                        <span class="stat-label">Training Images</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="digit-showcase">
+                    <span class="showcase-digit">0</span>
+                    <span class="showcase-digit">1</span>
+                    <span class="showcase-digit">2</span>
+                    <span class="showcase-digit">3</span>
+                    <span class="showcase-digit">4</span>
+                    <span class="showcase-digit">5</span>
+                    <span class="showcase-digit">6</span>
+                    <span class="showcase-digit">7</span>
+                    <span class="showcase-digit">8</span>
+                    <span class="showcase-digit">9</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Left Panel: Drawing Area -->
+            <div class="panel-left">
+                <div class="card drawing-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-paint-brush"></i> Drawing Canvas</h2>
+                        <p class="card-subtitle">Draw a single digit (0-9) in the box below</p>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Drawing Tips -->
+                        <div class="drawing-tips">
+                            <div class="tip">
+                                <i class="fas fa-lightbulb"></i>
+                                <strong>For Best Results:</strong> Draw <strong>THICK</strong>, <strong>DARK</strong> digits that fill the canvas
+                            </div>
+                            <div class="tip-examples">
+                                <div class="example good">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Works Best: Thick & Dark</span>
+                                </div>
+                                <div class="example bad">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span>Avoid: Thin & Light</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Enhanced Canvas Container -->
+                        <div class="canvas-container">
+                            <div class="canvas-wrapper">
+                                <!-- Drawing Canvas -->
+                                <canvas id="drawingCanvas" width="400" height="400"></canvas>
+                                
+                                <!-- Canvas Overlay with Guide -->
+                                <div class="canvas-overlay">
+                                    <div class="canvas-guide">
+                                        <!-- Center Guide Lines -->
+                                        <div class="guide-line vertical"></div>
+                                        <div class="guide-line horizontal"></div>
+                                        
+                                        <!-- Guide Circle -->
+                                        <div class="guide-circle"></div>
+                                        
+                                        <!-- Guide Text -->
+                                        <div class="guide-text">
+                                            <i class="fas fa-hand-pointer"></i>
+                                            Draw Here
+                                        </div>
+                                        
+                                        <!-- Digit Position Hints -->
+                                        <div class="digit-hints">
+                                            <div class="hint-box hint-0" title="Draw a circle for 0">0</div>
+                                            <div class="hint-box hint-1" title="Draw a straight line for 1">1</div>
+                                            <div class="hint-box hint-2" title="Draw like a swan for 2">2</div>
+                                            <div class="hint-box hint-3" title="Draw like butterfly wings for 3">3</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Canvas Clear Button (Floating) -->
+                                <button id="quickClearBtn" class="btn-quick-clear" title="Quick Clear">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Canvas Preview (Shows what model sees) -->
+                            <div class="canvas-preview">
+                                <div class="preview-label">
+                                    <i class="fas fa-eye"></i>
+                                    Model's View (28×28)
+                                </div>
+                                <canvas id="previewCanvas" width="56" height="56"></canvas>
+                                <div class="preview-hint">This is what the AI sees</div>
+                            </div>
+                        </div>
+
+                        <!-- Enhanced Brush Controls -->
+                        <div class="brush-controls-panel">
+                            <div class="control-section">
+                                <h4><i class="fas fa-brush"></i> Brush Settings</h4>
+                                
+                                <div class="control-group">
+                                    <label for="brushSize">
+                                        <span class="control-label">Size:</span>
+                                        <span id="brushSizeValue" class="control-value">25px</span>
+                                    </label>
+                                    <input type="range" id="brushSize" min="5" max="40" value="25" class="slider">
+                                    <div class="size-preview">
+                                        <div class="size-dot" style="width: 25px; height: 25px;"></div>
+                                        <span>Preview</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="control-group">
+                                    <label for="brushColor">
+                                        <span class="control-label">Color:</span>
+                                        <span id="brushColorValue" class="control-value">#000000</span>
+                                    </label>
+                                    <div class="color-options">
+                                        <input type="color" id="brushColor" value="#000000" class="color-picker">
+                                        <div class="color-presets">
+                                            <button class="color-preset active" style="background: #000000;" data-color="#000000" title="Black (Recommended)"></button>
+                                            <button class="color-preset" style="background: #333333;" data-color="#333333"></button>
+                                            <button class="color-preset" style="background: #666666;" data-color="#666666"></button>
+                                            <button class="color-preset" style="background: #00008B;" data-color="#00008B"></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="control-group">
+                                    <label for="brushOpacity">
+                                        <span class="control-label">Opacity:</span>
+                                        <span id="brushOpacityValue" class="control-value">100%</span>
+                                    </label>
+                                    <input type="range" id="brushOpacity" min="50" max="100" value="100" class="slider">
+                                </div>
+                            </div>
+                            
+                            <div class="control-section">
+                                <h4><i class="fas fa-magic"></i> Drawing Tools</h4>
+                                
+                                <div class="tool-buttons">
+                                    <button id="undoBtn" class="btn-tool" title="Undo (Ctrl+Z)">
+                                        <i class="fas fa-undo"></i>
+                                        <span>Undo</span>
+                                    </button>
+                                    <button id="redoBtn" class="btn-tool" title="Redo (Ctrl+Y)">
+                                        <i class="fas fa-redo"></i>
+                                        <span>Redo</span>
+                                    </button>
+                                    <button id="clearBtn" class="btn-tool" title="Clear Canvas">
+                                        <i class="fas fa-eraser"></i>
+                                        <span>Clear</span>
+                                    </button>
+                                    <button id="autoDrawBtn" class="btn-tool" title="Auto-draw test digit">
+                                        <i class="fas fa-robot"></i>
+                                        <span>Test Draw</span>
+                                    </button>
+                                </div>
+                                
+                                <div class="drawing-mode">
+                                    <label class="mode-option">
+                                        <input type="radio" name="drawingMode" value="draw" checked>
+                                        <span class="mode-label">
+                                            <i class="fas fa-pen"></i>
+                                            Draw
+                                        </span>
+                                    </label>
+                                    <label class="mode-option">
+                                        <input type="radio" name="drawingMode" value="erase">
+                                        <span class="mode-label">
+                                            <i class="fas fa-eraser"></i>
+                                            Erase
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button id="predictBtn" class="btn btn-primary btn-lg">
+                                <i class="fas fa-brain"></i>
+                                <span class="btn-text">Predict Digit</span>
+                                <span class="btn-hint">(Press Enter)</span>
+                            </button>
+                            
+                            <div class="btn-group">
+                                <button id="uploadImageBtn" class="btn btn-secondary">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    Upload Image
+                                </button>
+                                <button id="saveImageBtn" class="btn btn-secondary">
+                                    <i class="fas fa-download"></i>
+                                    Save Drawing
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Upload Section -->
+                        <div id="uploadSection" class="upload-section hidden">
+                            <div class="upload-header">
+                                <h3><i class="fas fa-file-upload"></i> Upload Image</h3>
+                                <p>Upload an image of a handwritten digit</p>
+                            </div>
+                            
+                            <div class="upload-area" id="dropArea">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                                </div>
+                                <p class="upload-text">Drag & drop an image here</p>
+                                <p class="upload-subtext">or click to browse files</p>
+                                <p class="upload-formats">PNG, JPG, JPEG, GIF, BMP</p>
+                                <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.gif,.bmp" class="file-input">
+                                <label for="fileInput" class="btn btn-outline">
+                                    <i class="fas fa-folder-open"></i>
+                                    Browse Files
+                                </label>
+                            </div>
+                            
+                            <div id="filePreview" class="file-preview hidden">
+                                <div class="preview-container">
+                                    <div class="preview-image">
+                                        <img id="previewImage" src="" alt="Preview">
+                                        <div class="preview-overlay">
+                                            <button id="useAsDrawingBtn" class="btn btn-sm">
+                                                <i class="fas fa-paint-brush"></i>
+                                                Use as Drawing
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="preview-info">
+                                        <div class="file-name" id="fileName"></div>
+                                        <div class="file-size" id="fileSize"></div>
+                                        <div class="preview-actions">
+                                            <button id="predictUploadBtn" class="btn btn-primary">
+                                                <i class="fas fa-brain"></i>
+                                                Predict This
+                                            </button>
+                                            <button id="removePreviewBtn" class="btn btn-secondary">
+                                                <i class="fas fa-times"></i>
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loading Indicator -->
+                        <div id="loadingIndicator" class="loading-indicator hidden">
+                            <div class="loading-content">
+                                <div class="spinner"></div>
+                                <div class="loading-text">
+                                    <h4>Analyzing Your Digit...</h4>
+                                    <p>Processing image through neural network layers</p>
+                                    <div class="loading-dots">
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Results -->
+            <div class="panel-right">
+                <!-- Prediction Results Card -->
+                <div class="card results-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-bar"></i> Prediction Results</h2>
+                        <div class="processing-time">
+                            <i class="fas fa-clock"></i>
+                            <span id="processingTime">--</span> seconds
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Initial State -->
+                        <div id="initialState" class="results-initial">
+                            <div class="initial-icon">
+                                <i class="fas fa-magic fa-3x"></i>
+                            </div>
+                            <h3>Ready to Predict!</h3>
+                            <p>Draw a digit on the canvas and click "Predict Digit"</p>
+                            <div class="initial-hint">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Tip: The model works best with clear, centered digits</span>
+                            </div>
+                        </div>
+
+                        <!-- Results State (Hidden Initially) -->
+                        <div id="resultsState" class="results-content hidden">
+                            <!-- Main Prediction -->
+                            <div class="main-prediction">
+                                <div class="prediction-header">
+                                    <span class="prediction-label">Predicted Digit</span>
+                                    <span class="confidence-label">
+                                        <i class="fas fa-shield-alt"></i> Confidence
+                                    </span>
+                                </div>
+                                <div class="prediction-display">
+                                    <div id="predictedDigit" class="predicted-digit">0</div>
+                                    <div class="confidence-display">
+                                        <div class="confidence-value" id="confidenceValue">0%</div>
+                                        <div class="confidence-bar">
+                                            <div id="confidenceFill" class="confidence-fill"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Message -->
+                            <div id="predictionMessage" class="prediction-message">
+                                <!-- Message will appear here -->
+                            </div>
+
+                            <!-- Confidence Chart -->
+                            <div class="chart-container">
+                                <canvas id="confidenceChart"></canvas>
+                            </div>
+
+                            <!-- Top Predictions -->
+                            <div class="top-predictions">
+                                <h3><i class="fas fa-trophy"></i> Top 3 Predictions</h3>
+                                <div id="topPredictionsList" class="top-predictions-list">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Error State -->
+                        <div id="errorState" class="error-state hidden">
+                            <div class="error-icon">
+                                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            </div>
+                            <h3 id="errorTitle">Prediction Failed</h3>
+                            <p id="errorMessage">An error occurred during prediction</p>
+                            <button id="retryBtn" class="btn btn-secondary">
+                                <i class="fas fa-redo"></i> Try Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Model Information Card -->
+                <div class="card info-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-info-circle"></i> Model Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="model-stats-grid">
+                            <div class="model-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-bullseye"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="modelAccuracy">99.26%</div>
+                                    <div class="stat-label">Test Accuracy</div>
+                                </div>
+                            </div>
+                            <div class="model-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-value">225K</div>
+                                    <div class="stat-label">Parameters</div>
+                                </div>
+                            </div>
+                            <div class="model-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-value">7</div>
+                                    <div class="stat-label">Layers</div>
+                                </div>
+                            </div>
+                            <div class="model-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-value">70K</div>
+                                    <div class="stat-label">Training Images</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="model-description">
+                            <h4><i class="fas fa-microchip"></i> Architecture</h4>
+                            <p>This CNN model consists of convolutional, pooling, and dense layers, trained on the MNIST dataset.</p>
+                        </div>
+
+                        <div class="model-details">
+                            <details>
+                                <summary>
+                                    <i class="fas fa-code-branch"></i> Technical Details
+                                </summary>
+                                <div class="details-content">
+                                    <ul>
+                                        <li><strong>Framework:</strong> TensorFlow/Keras</li>
+                                        <li><strong>Input Shape:</strong> 28×28 grayscale</li>
+                                        <li><strong>Output:</strong> 10 classes (0-9)</li>
+                                        <li><strong>Training Time:</strong> ~3 minutes</li>
+                                        <li><strong>Loss Function:</strong> Categorical Crossentropy</li>
+                                        <li><strong>Optimizer:</strong> Adam</li>
+                                        <li><strong>Activation:</strong> ReLU/Softmax</li>
+                                        <li><strong>Epochs:</strong> 10</li>
+                                        <li><strong>Batch Size:</strong> 64</li>
+                                    </ul>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="info-section">
+            <div class="section-header">
+                <h2><i class="fas fa-cogs"></i> How It Works</h2>
+                <p>Understanding the magic behind digit recognition</p>
+            </div>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Draw or Upload</h3>
+                        <p>Draw a digit on the canvas or upload an image of a handwritten digit.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Image Processing</h3>
+                        <p>The image is resized to 28×28 pixels and converted to MNIST format.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Neural Network</h3>
+                        <p>A trained CNN analyzes the image through multiple layers.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Prediction</h3>
+                        <p>The model outputs probabilities for each digit (0-9).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-project-diagram"></i> Project</h3>
+                <p>MNIST Digit Recognition using Deep Learning</p>
+                <p>Built with TensorFlow, Flask, and modern web technologies.</p>
+            </div>
+            <div class="footer-section">
+                <h3><i class="fas fa-code"></i> Technologies</h3>
+                <div class="tech-stack">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">TensorFlow</span>
+                    <span class="tech-tag">Flask</span>
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">HTML5/CSS3</span>
+                    <span class="tech-tag">Chart.js</span>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3><i class="fas fa-link"></i> Quick Actions</h3>
+                <button id="refreshBtn" class="footer-link">
+                    <i class="fas fa-sync-alt"></i> Refresh Model
+                </button>
+                <button id="clearAllBtn" class="footer-link">
+                    <i class="fas fa-broom"></i> Clear All
+                </button>
+                <button id="showTipsBtn" class="footer-link">
+                    <i class="fas fa-question-circle"></i> Show Tips
+                </button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 MNIST Digit Recognition System | Accuracy: 99.26% | Response Time: &lt;1s</p>
+            <p class="footer-note">Draw THICK, DARK digits for best results!</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/static/script.js"></script>
+</body>
+</html>

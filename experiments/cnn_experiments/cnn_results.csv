@@ -1,0 +1,2 @@
+model,validation_accuracy,test_accuracy,validation_precision,test_precision,validation_recall,test_recall,validation_auc,test_auc,training_time_seconds,best_epoch,final_learning_rate
+cnn_basic,0.9926666617393494,0.9940999746322632,0.9929965138435364,0.99419766664505,0.9925000071525574,0.9937999844551086,0.9988189935684204,0.9995472431182861,3230,19,0.001

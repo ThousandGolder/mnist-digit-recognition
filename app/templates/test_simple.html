@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNIST Simple Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .canvas-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        canvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: crosshair;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+        
+        #result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.1em;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #debug {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            color: #1976d2;
+        }
+        
+        .prediction-digit {
+            font-size: 4em;
+            font-weight: bold;
+            color: #2196F3;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(33, 150, 243, 0.3);
+        }
+        
+        .confidence {
+            font-size: 1.5em;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MNIST Digit Recognition - Debug Test</h1>
+        <p class="subtitle">Simple test page to debug canvas and prediction issues</p>
+        
+        <div class="instructions">
+            <h3>⚠️ IMPORTANT: How to Draw for Best Results</h3>
+            <ul>
+                <li>Use <strong>THICK</strong> lines (canvas uses 25px brush)</li>
+                <li>Draw <strong>DARK/BLACK</strong> digits</li>
+                <li>Fill <strong>most of the canvas</strong> with your digit</li>
+                <li>Draw like you're using a thick marker pen</li>
+                <li>Simple shapes work best (circle for 0, straight line for 1, etc.)</li>
+            </ul>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="canvas" width="400" height="400"></canvas>
+        </div>
+        
+        <div class="controls">
+            <button onclick="clearCanvas()" class="btn-secondary">Clear Canvas</button>
+            <button onclick="testCanvas()" class="btn-warning">Test Canvas Image</button>
+            <button onclick="predict()" class="btn-primary">Predict Digit</button>
+        </div>
+        
+        <div id="result">
+            <p>Draw a digit above and click "Predict"</p>
+            <p style="color: #888; font-size: 0.9em; margin-top: 10px;">
+                A test "0" will be drawn automatically in 5 seconds
+            </p>
+        </div>
+        
+        <div id="debug"></div>
+    </div>
+    
+    <script>
+        // Get elements
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const resultDiv = document.getElementById('result');
+        const debugDiv = document.getElementById('debug');
+        
+        // Initialize canvas with THICK settings
+        function initCanvas() {
+            // White background
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // THICK brush settings
+            ctx.lineWidth = 25;        // VERY THICK!
+            ctx.lineCap = 'round';     // Round line ends
+            ctx.lineJoin = 'round';    // Round line joins
+            ctx.strokeStyle = '#000000'; // Pure black
+            
+            // Set global composite operation
+            ctx.globalCompositeOperation = 'source-over';
+            
+            console.log('Canvas initialized with thick brush (25px)');
+        }
+        
+        // Initialize on load
+        initCanvas();
+        
+        // Drawing variables
+        let drawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        
+        // Get mouse position
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+        
+        // Drawing event handlers
+        canvas.addEventListener('mousedown', (e) => {
+            drawing = true;
+            const pos = getMousePos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+            
+            // Start new path
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if (!drawing) return;
+            
+            const pos = getMousePos(e);
+            
+            // Draw line
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            
+            lastX = pos.x;
+            lastY = pos.y;
+        });
+        
+        canvas.addEventListener('mouseup', () => {
+            drawing = false;
+            ctx.beginPath(); // Start new path for next drawing
+        });
+        
+        canvas.addEventListener('mouseout', () => {
+            drawing = false;
+        });
+        
+        // Clear canvas
+        function clearCanvas() {
+            initCanvas();
+            resultDiv.innerHTML = '<p>Canvas cleared. Draw a new digit.</p>';
+            debugDiv.innerHTML = '';
+        }
+        
+        // Test canvas image (save to server)
+        async function testCanvas() {
+            const image = canvas.toDataURL('image/png');
+            debugDiv.innerHTML = '<div class="status status-warning">⏳ Saving canvas image to server...</div>';
+            
+            try {
+                const response = await fetch('/test-canvas', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({image: image})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    debugDiv.innerHTML = 
+                        '<div class="status status-success">✅ Canvas image saved!</div>' +
+                        '<p>Check: <code>debug_images/canvas_raw.png</code></p>' +
+                        '<p>Also check other debug images in that folder.</p>';
+                } else {
+                    debugDiv.innerHTML = `<div class="status status-error">❌ Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                debugDiv.innerHTML = `<div class="status status-error">❌ Connection error: ${error.message}</div>`;
+            }
+        }
+        
+        // Make prediction
+        async function predict() {
+            const image = canvas.toDataURL('image/png');
+            resultDiv.innerHTML = '<div class="status status-warning">⏳ Analyzing your digit...</div>';
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({image: image})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="prediction-digit">${data.prediction}</div>
+                        <div class="confidence">${data.confidence}% confident</div>
+                        <p style="margin-top: 15px;">${data.message}</p>
+                        <div style="margin-top: 20px; font-size: 0.9em; color: #666;">
+                            <p><strong>Top 3 predictions:</strong></p>
+                            <ul style="list-style: none; padding: 0;">
+                                ${data.top_predictions.map(p => 
+                                    `<li>Digit ${p.digit}: ${p.confidence}%</li>`
+                                ).join('')}
+                            </ul>
+                        </div>
+                    `;
+                    
+                    debugDiv.innerHTML = 
+                        '<div class="status status-success">✅ Prediction successful! Check Flask terminal for detailed debug info.</div>';
+                } else {
+                    resultDiv.innerHTML = 
+                        `<div class="status status-error">❌ Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = 
+                    `<div class="status status-error">❌ Connection failed: ${error.message}</div>` +
+                    `<p>Make sure Flask server is running on port 5000</p>`;
+            }
+        }
+        
+        // Draw a test "0" automatically after 5 seconds
+        setTimeout(() => {
+            if (resultDiv.innerHTML.includes('Draw a digit above')) {
+                console.log('Drawing test "0"...');
+                
+                // Draw a thick circle (digit 0)
+                ctx.beginPath();
+                ctx.arc(200, 200, 100, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                resultDiv.innerHTML = 
+                    '<div class="status status-success">✅ Test "0" has been drawn automatically!</div>' +
+                    '<p>Click "Test Canvas Image" to save it, then "Predict" to test.</p>' +
+                    '<p style="color: #666; font-size: 0.9em;">Or draw your own digit and test.</p>';
+            }
+        }, 5000);
+        
+        // Test server connection on load
+        window.addEventListener('load', () => {
+            console.log('Test page loaded');
+            
+            // Simple connection test
+            fetch('/test')
+                .then(response => {
+                    if (!response.ok) throw new Error('Server error');
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Server status:', data);
+                    debugDiv.innerHTML = 
+                        `<div class="status status-success">✅ Connected to server</div>` +
+                        `<p>Model loaded: ${data.model_loaded ? 'Yes' : 'No'}</p>` +
+                        `<p>Model accuracy: ${data.accuracy}</p>`;
+                })
+                .catch(error => {
+                    console.error('Connection error:', error);
+                    debugDiv.innerHTML = 
+                        `<div class="status status-error">❌ Server connection failed</div>` +
+                        `<p>Run: <code>python app/app_debug.py</code> in your terminal</p>`;
+                });
+        });
+    </script>
+</body>
+</html>
